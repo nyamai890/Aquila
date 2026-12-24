@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a24">
+  <meta name="description" content="An independent immersive concept experience for AVA by Aquiila in Kitisuru, Nairobi.">
+  <title>AVA by Aquiila — A New Perspective on Kitisuru Living</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+  <style>
+    :root {
+      --ink: #101a24;
+      --ink-2: #182633;
+      --cream: #f4f0e8;
+      --paper: #fbf9f4;
+      --muted: #a6adae;
+      --gold: #c8a46b;
+      --gold-2: #e0c391;
+      --line: rgba(255,255,255,.14);
+      --dark-line: rgba(16,26,36,.14);
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+      --page-pad: clamp(22px, 6vw, 92px);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 11px; color: var(--gold-2); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; display: inline-block; width: 30px; height: 1px; background: currentColor; }
+    .serif { font-family: var(--serif); font-weight: 400; }
+    .site-header { position: absolute; z-index: 20; inset: 0 0 auto; height: 88px; padding: 0 var(--page-pad); display: flex; align-items: center; justify-content: space-between; color: #fff; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 170px; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .brand-word { font-family: var(--serif); font-size: 24px; line-height: .9; letter-spacing: .04em; }
+    .brand-word small { display: block; margin-top: 6px; font-family: var(--sans); font-size: 8px; letter-spacing: .25em; text-align: center; }
+    .nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+    .nav a { color: rgba(255,255,255,.78); font-size: 11px; letter-spacing: .08em; transition: color .2s ease; }
+    .nav a:hover { color: var(--gold-2); }
+    .nav .nav-cta { border: 1px solid rgba(224,195,145,.72); padding: 13px 18px; color: var(--gold-2); }
+    .menu-toggle { display: none; background: none; border: 0; color: white; font-size: 24px; cursor: pointer; }
+    .hero { position: relative; min-height: 790px; height: min(920px, 100svh); background: radial-gradient(ellipse at 70% 42%, #263849 0%, #182633 36%, #101a24 78%); overflow: hidden; color: #fff; }
+    .hero::before { content: ''; position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 68px 68px; mask-image: linear-gradient(90deg, transparent, black 55%, black); }
+    .hero::after { content: ''; position: absolute; width: 620px; height: 620px; border: 1px solid rgba(200,164,107,.16); border-radius: 50%; right: -80px; top: 110px; box-shadow: 0 0 0 70px rgba(200,164,107,.025), 0 0 0 140px rgba(200,164,107,.02); pointer-events: none; }
+    .hero-copy { position: absolute; z-index: 5; left: var(--page-pad); top: 50%; transform: translateY(-43%); width: min(540px, 43vw); }
+    .hero-copy .eyebrow { margin-bottom: 26px; }
+    .hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(50px, 6.5vw, 94px); line-height: .98; letter-spacing: -.045em; font-weight: 400; }
+    .hero h1 em { color: var(--gold-2); font-weight: 400; }
+    .hero-lede { max-width: 410px; margin: 28px 0 32px; color: rgba(255,255,255,.67); font-size: 14px; line-height: 1.9; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 16px 22px; min-height: 50px; border: 1px solid transparent; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; transition: transform .25s ease, background .25s ease, border-color .25s ease; cursor: pointer; }
+    .btn:hover { transform: translateY(-3px); }
+    .btn-gold { background: var(--gold); color: #101a24; }
+    .btn-gold:hover { background: var(--gold-2); }
+    .btn-ghost { border-color: rgba(255,255,255,.3); color: #fff; }
+    .btn-ghost:hover { border-color: var(--gold-2); color: var(--gold-2); }
+    .arrow { font-size: 16px; line-height: 0; }
+    .hero-scene { position: absolute; z-index: 2; right: -1%; top: 12%; width: 65%; height: 79%; min-height: 520px; }
+    #building-canvas { width: 100%; height: 100%; display: block; outline: none; }
+    .scene-caption { position: absolute; bottom: 6%; right: 8%; z-index: 4; color: rgba(255,255,255,.52); font-size: 9px; letter-spacing: .17em; text-transform: uppercase; display: flex; align-items: center; gap: 11px; pointer-events: none; }
+    .scene-caption::before { content: ''; width: 38px; height: 1px; background: var(--gold); }
+    .scene-control { position: absolute; z-index: 5; right: 8%; bottom: 13%; display: flex; align-items: center; gap: 9px; color: rgba(255,255,255,.72); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; background: rgba(16,26,36,.56); border: 1px solid rgba(255,255,255,.17); padding: 11px 14px; backdrop-filter: blur(12px); }
+    .scene-control button { border: 0; background: none; color: var(--gold-2); cursor: pointer; font-size: 13px; }
+    .hero-bottom { position: absolute; z-index: 5; bottom: 0; left: 0; right: 0; padding: 25px var(--page-pad); border-top: 1px solid rgba(255,255,255,.13); display: flex; align-items: center; justify-content: space-between; }
+    .hero-bottom span { color: rgba(255,255,255,.55); font-size: 9px; letter-spacing: .17em; text-transform: uppercase; }
+    .scroll-mark { display: flex; align-items: center; gap: 13px; }
+    .scroll-mark i { display: block; width: 1px; height: 28px; background: var(--gold); }
+    .stats { position: relative; z-index: 6; margin: -1px 0 0; background: var(--cream); padding: 30px var(--page-pad); display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid var(--dark-line); }
+    .stat { padding: 5px 30px; border-right: 1px solid var(--dark-line); }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child { border: 0; }
+    .stat strong { display: block; font-family: var(--serif); font-size: clamp(29px,3vw,42px); font-weight: 400; letter-spacing: -.04em; }
+    .stat span { display: block; margin-top: 7px; color: #777a78; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .section { padding: 120px var(--page-pad); }
+    .section-head { max-width: 670px; }
+    .section-head .eyebrow { color: #9b7848; }
+    .section-head h2 { margin: 22px 0; font-family: var(--serif); font-size: clamp(42px,5vw,70px); line-height: 1.04; font-weight: 400; letter-spacing: -.04em; }
+    .section-head p { max-width: 520px; color: #6d7475; font-size: 13px; line-height: 1.9; }
+    .intro-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 9%; align-items: center; }
+    .intro-image { position: relative; min-height: 520px; overflow: hidden; background: #d7d1c6; }
+    .intro-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; inset: 0; transition: transform .8s ease; }
+    .intro-image:hover img { transform: scale(1.04); }
+    .image-index { position: absolute; bottom: 24px; left: 25px; color: #fff; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; text-shadow: 0 1px 14px #000; }
+    .intro-copy .section-head { margin-bottom: 36px; }
+    .feature-line { display: flex; align-items: flex-start; gap: 18px; padding: 19px 0; border-top: 1px solid var(--dark-line); }
+    .feature-line b { flex: 0 0 30px; color: #a08052; font-family: var(--serif); font-size: 21px; font-weight: 400; }
+    .feature-line strong { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+    .feature-line p { margin: 0; color: #747b7b; font-size: 11px; line-height: 1.7; }
+    .residences { background: var(--ink); color: #fff; }
+    .residences .section-head { margin-bottom: 56px; }
+    .residences .section-head p { color: rgba(255,255,255,.56); }
+    .residences .section-head h2 { color: #fff; }
+    .unit-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .unit-card { position: relative; padding: 32px 28px 30px; min-height: 340px; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); transition: transform .3s ease, border-color .3s ease; }
+    .unit-card:hover { transform: translateY(-7px); border-color: rgba(200,164,107,.7); }
+    .unit-card .unit-no { color: var(--gold-2); font-size: 9px; letter-spacing: .18em; text-transform: uppercase; }
+    .unit-card h3 { margin: 44px 0 9px; font-family: var(--serif); font-size: 30px; font-weight: 400; }
+    .unit-card .area { color: rgba(255,255,255,.55); font-size: 11px; }
+    .unit-card .price-label { margin-top: 39px; color: rgba(255,255,255,.42); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; }
+    .unit-card .price { margin-top: 8px; color: var(--gold-2); font-family: var(--serif); font-size: 31px; }
+    .unit-card .card-link { position: absolute; bottom: 29px; right: 28px; color: rgba(255,255,255,.75); font-size: 18px; }
+    .unit-note { margin-top: 22px; color: rgba(255,255,255,.45); font-size: 10px; line-height: 1.7; }
+    .lifestyle { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream); }
+    .lifestyle-image { min-height: 620px; position: relative; overflow: hidden; }
+    .lifestyle-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .lifestyle-copy { padding: 100px clamp(36px,7vw,110px); align-self: center; }
+    .lifestyle-copy .section-head h2 { font-size: clamp(42px,4.5vw,64px); }
+    .amenity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 35px; }
+    .amenity { display: flex; gap: 13px; padding: 17px 0; border-top: 1px solid var(--dark-line); color: #444d50; font-size: 11px; line-height: 1.5; }
+    .amenity i { color: #a08052; font-style: normal; font-size: 15px; }
+    .gallery { padding: 112px var(--page-pad); background: #ece7dd; }
+    .gallery-top { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 40px; }
+    .gallery-top .section-head { max-width: 560px; }
+    .gallery-top .section-head h2 { margin-bottom: 0; }
+    .gallery-grid { display: grid; grid-template-columns: 1.15fr .85fr 1fr; grid-template-rows: 250px 250px; gap: 13px; }
+    .gallery-grid figure { position: relative; margin: 0; overflow: hidden; background: #d7d0c4; }
+    .gallery-grid figure:first-child { grid-row: span 2; }
+    .gallery-grid figure:nth-child(4) { grid-column: span 2; }
+    .gallery-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+    .gallery-grid figure:hover img { transform: scale(1.045); }
+    .location { background: var(--paper); padding: 120px var(--page-pad); }
+    .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10%; align-items: center; }
+    .location-panel { min-height: 410px; padding: 42px; display: flex; flex-direction: column; justify-content: space-between; background: var(--ink-2); color: #fff; position: relative; overflow: hidden; }
+    .location-panel::after { content: ''; position: absolute; width: 340px; height: 340px; right: -110px; bottom: -140px; border: 1px solid rgba(200,164,107,.25); border-radius: 50%; box-shadow: 0 0 0 32px rgba(200,164,107,.05), 0 0 0 70px rgba(200,164,107,.03); }
+    .location-panel .pin { color: var(--gold-2); font-size: 28px; }
+    .location-panel h3 { position: relative; z-index: 1; max-width: 330px; margin: 20px 0 12px; font-family: var(--serif); font-size: 39px; font-weight: 400; line-height: 1.08; }
+    .location-panel p { position: relative; z-index: 1; color: rgba(255,255,255,.56); font-size: 11px; line-height: 1.8; }
+    .location-panel a { position: relative; z-index: 2; margin-top: 26px; color: var(--gold-2); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .location-copy .section-head { margin-bottom: 32px; }
+    .location-copy .section-head h2 { font-size: clamp(42px,4.5vw,63px); }
+    .location-points { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .location-points div { border-top: 1px solid var(--dark-line); padding-top: 15px; }
+    .location-points strong { display: block; font-size: 12px; margin-bottom: 6px; }
+    .location-points span { display: block; color: #747b7b; font-size: 10px; line-height: 1.6; }
+    .closing { position: relative; overflow: hidden; padding: 105px var(--page-pad); text-align: center; color: white; background: linear-gradient(125deg,#172633,#0d1821); }
+    .closing::before { content: 'AVA'; position: absolute; inset: auto 0 -130px; color: rgba(255,255,255,.025); font-family: var(--serif); font-size: min(48vw,580px); line-height: 1; pointer-events: none; }
+    .closing .eyebrow { justify-content: center; }
+    .closing h2 { position: relative; max-width: 760px; margin: 25px auto 18px; font-family: var(--serif); font-size: clamp(43px,6vw,78px); font-weight: 400; line-height: 1.03; }
+    .closing p { position: relative; max-width: 460px; margin: 0 auto 30px; color: rgba(255,255,255,.6); font-size: 12px; line-height: 1.8; }
+    .closing .btn { position: relative; }
+    .footer { padding: 38px var(--page-pad) 28px; background: #0b141c; color: rgba(255,255,255,.58); }
+    .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .footer-brand { color: #fff; font-family: var(--serif); font-size: 25px; }
+    .footer-brand small { display: block; color: var(--gold-2); font-family: var(--sans); font-size: 8px; letter-spacing: .23em; }
+    .footer-contact { display: flex; gap: 24px; flex-wrap: wrap; font-size: 10px; }
+    .footer-contact a:hover { color: var(--gold-2); }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 24px; padding-top: 20px; font-size: 9px; line-height: 1.7; }
+    .concept-note { max-width: 780px; color: rgba(255,255,255,.38); }
+    .toast { position: fixed; z-index: 50; bottom: 18px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 12px 18px; background: #fff; color: var(--ink); font-size: 11px; box-shadow: 0 12px 40px rgba(0,0,0,.18); transition: .3s ease; }
+    .toast.show { transform: translate(-50%,0); opacity: 1; }
+    @media (max-width: 900px) {
+      .hero { min-height: 820px; height: auto; }
+      .hero-copy { top: 160px; transform: none; width: 80%; }
+      .hero h1 { font-size: clamp(52px,9vw,82px); }
+      .hero-scene { top: 350px; right: -8%; width: 85%; height: 430px; min-height: 0; opacity: .92; }
+      .scene-control { bottom: 11%; right: 7%; }
+      .scene-caption { bottom: 5%; right: 7%; }
+      .hero-bottom { padding-top: 17px; padding-bottom: 17px; }
+      .intro-grid, .location-grid { grid-template-columns: 1fr; gap: 50px; }
+      .intro-image { min-height: 420px; }
+      .lifestyle { grid-template-columns: 1fr; }
+      .lifestyle-image { min-height: 460px; }
+      .lifestyle-copy { padding: 80px var(--page-pad); }
+      .gallery-grid { grid-template-rows: 210px 210px; }
+    }
+    @media (max-width: 640px) {
+      :root { --page-pad: 22px; }
+      .site-header { height: 72px; }
+      .brand img { width: 35px; height: 35px; }
+      .brand-word { font-size: 20px; }
+      .menu-toggle { display: block; }
+      .nav { display: none; position: absolute; top: 71px; left: 0; right: 0; padding: 22px; flex-direction: column; align-items: stretch; gap: 20px; background: rgba(16,26,36,.97); border-bottom: 1px solid var(--line); }
+      .nav.open { display: flex; }
+      .nav a { font-size: 12px; }
+      .nav .nav-cta { text-align: center; }
+      .hero { min-height: 800px; }
+      .hero-copy { top: 125px; width: calc(100% - 44px); }
+      .hero-copy .eyebrow { margin-bottom: 20px; }
+      .hero h1 { font-size: clamp(48px,14vw,70px); }
+      .hero-lede { max-width: 340px; margin: 20px 0 23px; font-size: 12px; }
+      .hero-actions { gap: 9px; }
+      .btn { padding: 14px 16px; min-height: 46px; font-size: 9px; }
+      .hero-scene { top: 405px; right: -17%; width: 112%; height: 340px; }
+      .hero::after { width: 430px; height: 430px; right: -190px; top: 390px; }
+      .scene-control { bottom: 10%; right: 6%; padding: 8px 10px; font-size: 8px; }
+      .scene-caption { bottom: 4%; right: 6%; font-size: 7px; }
+      .hero-bottom { padding: 15px 22px; }
+      .hero-bottom span { font-size: 7px; }
+      .stats { grid-template-columns: 1fr 1fr; padding: 23px 22px; row-gap: 22px; }
+      .stat { padding: 0 12px; border-right: 1px solid var(--dark-line); }
+      .stat:nth-child(2) { border-right: 0; }
+      .stat:nth-child(3) { padding-left: 0; }
+      .stat strong { font-size: 31px; }
+      .stat span { font-size: 8px; }
+      .section { padding: 78px 22px; }
+      .section-head h2 { font-size: 46px; }
+      .intro-image { min-height: 330px; }
+      .intro-grid { gap: 40px; }
+      .residences .section-head { margin-bottom: 35px; }
+      .unit-grid { grid-template-columns: 1fr; gap: 12px; }
+      .unit-card { min-height: 275px; }
+      .unit-card h3 { margin-top: 28px; }
+      .unit-card .price-label { margin-top: 25px; }
+      .lifestyle-image { min-height: 340px; }
+      .lifestyle-copy { padding: 75px 22px; }
+      .amenity-grid { gap: 0 13px; }
+      .amenity { font-size: 10px; }
+      .gallery { padding: 78px 22px; }
+      .gallery-top { display: block; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 210px 155px 155px; gap: 8px; }
+      .gallery-grid figure:first-child { grid-row: span 2; }
+      .gallery-grid figure:nth-child(4) { grid-column: span 1; }
+      .gallery-grid figure:nth-child(5) { grid-column: span 2; }
+      .location { padding: 78px 22px; }
+      .location-panel { min-height: 340px; padding: 28px; }
+      .location-points { gap: 14px; }
+      .closing { padding: 82px 22px; }
+      .closing h2 { font-size: 48px; }
+      .footer-top, .footer-bottom { align-items: flex-start; flex-direction: column; }
+      .footer-contact { flex-direction: column; gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="AVA by Aquiila home">
+      <img src="https://www.aquiilagroup.com/assets/images/AVA.jpg" alt="AVA by Aquiila emblem">
+      <span class="brand-word">AVA<small>BY AQUIILA</small></span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation">
+      <a href="#story">THE VISION</a>
+      <a href="#residences">RESIDENCES</a>
+      <a href="#lifestyle">LIFESTYLE</a>
+      <a href="#location">LOCATION</a>
+      <a class="nav-cta" href="https://wa.me/254113888333?text=Hello%20Aquiila%20sales%20team%2C%20I%27d%20like%20to%20enquire%20about%20AVA%20by%20Aquiila." target="_blank" rel="noopener">ENQUIRE ↗</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-label="AVA by Aquiila introduction">
+      <div class="hero-copy">
+        <span class="eyebrow">A considered address · Kitisuru, Nairobi</span>
+        <h1>Room to live.<br><em>Space to become.</em></h1>
+        <p class="hero-lede">Discover AVA by Aquiila — a collection of thoughtfully planned two-bedroom residences, shaped around the way modern Nairobi lives.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#residences">Explore residences <span class="arrow">↗</span></a>
+          <a class="btn btn-ghost" href="https://wa.me/254113888333?text=Hello%20Aquiila%20sales%20team%2C%20please%20share%20more%20information%20about%20AVA%20by%20Aquiila." target="_blank" rel="noopener">Speak to sales</a>
+        </div>
+      </div>
+      <div class="hero-scene">
+        <canvas id="building-canvas" aria-label="Interactive conceptual 3D visualization of an apartment building"></canvas>
+        <div class="scene-control"><span>Explore the architecture</span><button id="spin-toggle" aria-label="Pause building rotation">Ⅱ</button></div>
+        <div class="scene-caption">Interactive 3D concept · Drag to rotate</div>
+      </div>
+      <div class="hero-bottom">
+        <span>AVA BY AQUIILA · RESIDENTIAL COLLECTION</span>
+        <span class="scroll-mark"><i></i> SCROLL TO DISCOVER</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Project highlights">
+      <div class="stat"><strong>70</strong><span>Thoughtfully planned homes</span></div>
+      <div class="stat"><strong>2 bed</strong><span>Residential collection</span></div>
+      <div class="stat"><strong>3</strong><span>Apartment configurations</span></div>
+      <div class="stat"><strong>Kitisuru</strong><span>Kirawa Road · Nairobi</span></div>
+    </section>
+
+    <section class="section" id="story">
+      <div class="intro-grid">
+        <div class="intro-image">
+          <img src="https://www.aquiilagroup.com/assets/images/ava-building-1.jpg" alt="AVA by Aquiila residential building exterior rendering" loading="lazy">
+          <span class="image-index">01 / The architecture</span>
+        </div>
+        <div class="intro-copy">
+          <div class="section-head">
+            <span class="eyebrow">A fresh point of view</span>
+            <h2 class="serif">A home that feels <em>like you.</em></h2>
+            <p>In the leafy setting of Kitisuru, AVA brings together considered layouts, contemporary finishes and everyday comforts in one connected address.</p>
+          </div>
+          <div class="feature-line"><b>01</b><div><strong>Designed around real life</strong><p>Bright, well-oriented spaces with practical layouts and room to make your own.</p></div></div>
+          <div class="feature-line"><b>02</b><div><strong>Connected, not crowded</strong><p>A Kitisuru address with access to Westlands, Runda, Parklands and Nairobi’s key destinations.</p></div></div>
+          <div class="feature-line"><b>03</b><div><strong>Details that make a difference</strong><p>Thoughtful shared spaces, controlled access and amenities that extend beyond your front door.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section residences" id="residences">
+      <div class="section-head">
+        <span class="eyebrow">Find your fit</span>
+        <h2>Three ways to<br><em>feel at home.</em></h2>
+        <p>Choose from three two-bedroom configurations, each planned to balance everyday function with a little more room to live.</p>
+      </div>
+      <div class="unit-grid">
+        <article class="unit-card">
+          <span class="unit-no">01 / The essential</span>
+          <h3>2 Bedroom</h3>
+          <div class="area">72.06 m² · 775.6 sq ft</div>
+          <div class="price-label">Published starting price</div>
+          <div class="price">KES 8.9M*</div>
+          <a class="card-link" href="https://wa.me/254113888333?text=Hello%2C%20I%27m%20interested%20in%20the%20AVA%20two-bedroom%20residence." target="_blank" rel="noopener" aria-label="Enquire about two bedroom residence">↗</a>
+        </article>
+        <article class="unit-card">
+          <span class="unit-no">02 / The flexible</span>
+          <h3>2 Bedroom Plus</h3>
+          <div class="area">78.89 m² · 849 sq ft</div>
+          <div class="price-label">Published starting price</div>
+          <div class="price">KES 9.7M*</div>
+          <a class="card-link" href="https://wa.me/254113888333?text=Hello%2C%20I%27m%20interested%20in%20the%20AVA%20two-bedroom-plus%20residence." target="_blank" rel="noopener" aria-label="Enquire about two bedroom plus residence">↗</a>
+        </article>
+        <article class="unit-card">
+          <span class="unit-no">03 / The generous</span>
+          <h3>2 Bedroom Premium</h3>
+          <div class="area">88.25 m² · 949.9 sq ft</div>
+          <div class="price-label">Published starting price</div>
+          <div class="price">KES 10.8M*</div>
+          <a class="card-link" href="https://wa.me/254113888333?text=Hello%2C%20I%27m%20interested%20in%20the%20AVA%20premium%20two-bedroom%20residence." target="_blank" rel="noopener" aria-label="Enquire about premium two bedroom residence">↗</a>
+        </article>
+      </div>
+      <p class="unit-note">*Prices shown are published guide prices, not live availability or a binding offer. Confirm current pricing, unit availability, specifications and payment terms directly with Aquiila Group.</p>
+    </section>
+
+    <section class="lifestyle" id="lifestyle">
+      <div class="lifestyle-image">
+        <img src="https://www.aquiilagroup.com/assets/images/content/gallery-1-1.jpg" alt="Yoga and wellness room shown in AVA by Aquiila project imagery" loading="lazy">
+      </div>
+      <div class="lifestyle-copy">
+        <div class="section-head">
+          <span class="eyebrow">Beyond your front door</span>
+          <h2>Everyday living,<br><em>with more to it.</em></h2>
+          <p>Make space for movement, focus and connection. AVA’s shared amenities are designed to make more of the moments between home and everything else.</p>
+        </div>
+        <div class="amenity-grid">
+          <div class="amenity"><i>✳</i><span>Modern gym</span></div>
+          <div class="amenity"><i>✳</i><span>Dedicated yoga space</span></div>
+          <div class="amenity"><i>✳</i><span>Rooftop entertainment</span></div>
+          <div class="amenity"><i>✳</i><span>Co-working space</span></div>
+          <div class="amenity"><i>✳</i><span>High-speed lifts</span></div>
+          <div class="amenity"><i>✳</i><span>Ample parking</span></div>
+          <div class="amenity"><i>✳</i><span>High-speed internet</span></div>
+          <div class="amenity"><i>✳</i><span>Controlled access</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery">
+      <div class="gallery-top">
+        <div class="section-head">
+          <span class="eyebrow">A closer look</span>
+          <h2>Spaces to settle into.</h2>
+        </div>
+      </div>
+      <div class="gallery-grid">
+        <figure><img src="https://www.aquiilagroup.com/assets/images/content/gallery-3-1.jpg" alt="Bedroom interior concept at AVA by Aquiila" loading="lazy"></figure>
+        <figure><img src="https://www.aquiilagroup.com/assets/images/content/gallery-2-1.jpg" alt="Rooftop entertainment area concept at AVA by Aquiila" loading="lazy"></figure>
+        <figure><img src="https://www.aquiilagroup.com/assets/images/content/gallery-4-1.jpg" alt="Open-plan dining and kitchen interior concept at AVA by Aquiila" loading="lazy"></figure>
+        <figure><img src="https://www.aquiilagroup.com/assets/images/content/gallery-5-1.jpg" alt="Kitchen finishes concept at AVA by Aquiila" loading="lazy"></figure>
+        <figure><img src="https://www.aquiilagroup.com/assets/images/content/gallery-6-1.jpg" alt="Bathroom finishes concept at AVA by Aquiila" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section class="location" id="location">
+      <div class="location-grid">
+        <div class="location-panel">
+          <div class="pin">⌖</div>
+          <div>
+            <span class="eyebrow">Your Kitisuru address</span>
+            <h3>Connected to the city. Close to calm.</h3>
+            <p>Kirawa Road, Kitisuru, Nairobi, Kenya.</p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Kirawa+Road%2C+Kitisuru%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener">Explore the location ↗</a>
+        </div>
+        <div class="location-copy">
+          <div class="section-head">
+            <span class="eyebrow">Well placed</span>
+            <h2>Close to what<br><em>moves you.</em></h2>
+            <p>Set in Kitisuru, AVA is positioned for access to Nairobi’s established residential, business and lifestyle destinations.</p>
+          </div>
+          <div class="location-points">
+            <div><strong>Westlands</strong><span>Retail, dining and business district</span></div>
+            <div><strong>Runda</strong><span>Established residential neighbourhood</span></div>
+            <div><strong>Parklands</strong><span>Healthcare, education and city access</span></div>
+            <div><strong>Nairobi CBD</strong><span>Approximately 15 minutes, depending on traffic</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <span class="eyebrow">The next chapter starts here</span>
+      <h2>See yourself<br><em>at AVA.</em></h2>
+      <p>Connect with the Aquiila sales team for the latest availability, pricing, payment options and a chance to experience the show house.</p>
+      <a class="btn btn-gold" href="https://wa.me/254113888333?text=Hello%20Aquiila%20sales%20team%2C%20I%27d%20like%20to%20arrange%20a%20visit%20to%20AVA%20by%20Aquiila." target="_blank" rel="noopener">Enquire about a visit <span class="arrow">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">AVA <small>BY AQUIILA</small></div>
+      <div class="footer-contact">
+        <a href="tel:+254113888333">+254 113 888 333</a>
+        <a href="mailto:sales@aquiilagroup.com">sales@aquiilagroup.com</a>
+        <a href="https://www.aquiilagroup.com/" target="_blank" rel="noopener">Aquiila Group ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 · AVA by Aquiila concept experience</span>
+      <span class="concept-note">Independent creative concept by Faith Nyamai Creative. Not the official Aquiila Group website and not an approved sales channel. Visuals and the interactive 3D massing model are illustrative; project details, pricing, timelines and availability must be confirmed with Aquiila Group. Images are referenced from Aquiila Group’s publicly accessible website for this private concept presentation.</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+    const canvas = document.querySelector('#building-canvas');
+    const host = canvas.parentElement;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x182633, 15, 34);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(10.5, 7.8, 13.5);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 10;
+    controls.maxDistance = 21;
+    controls.minPolarAngle = Math.PI * 0.25;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(0, 2.7, 0);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
+
+    scene.add(new THREE.HemisphereLight(0xe9f1ff, 0x26313a, 2.0));
+    const keyLight = new THREE.DirectionalLight(0xffe4bf, 3.0);
+    keyLight.position.set(7, 12, 8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.left = -10;
+    keyLight.shadow.camera.right = 10;
+    keyLight.shadow.camera.top = 12;
+    keyLight.shadow.camera.bottom = -10;
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x91b2d0, 1.5);
+    rimLight.position.set(-8, 6, -6);
+    scene.add(rimLight);
+
+    const model = new THREE.Group();
+    scene.add(model);
+
+    const mat = (color, roughness = 0.72, metalness = 0.05) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const materials = {
+      ivory: mat(0xd9d4c9, .78),
+      stone: mat(0xa8a49b, .85),
+      dark: mat(0x202b34, .5, .22),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x253e50, roughness: .16, metalness: .42, transmission: .08, transparent: true, opacity: .93 }),
+      warmGlass: new THREE.MeshStandardMaterial({ color: 0xe8c99a, emissive: 0xb78246, emissiveIntensity: .28, roughness: .25, metalness: .12 }),
+      gold: mat(0xb99560, .38, .45),
+      green: mat(0x435b4b, .9),
+      ground: mat(0x26362f, .95)
+    };
+    const addBox = (parent, w, h, d, material, x, y, z, cast = true) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+
+    // Landscape plinth and podium.
+    addBox(model, 8.8, .22, 6.2, materials.ground, 0, -.08, 0);
+    addBox(model, 6.4, .95, 4.65, materials.ivory, 0, .48, 0);
+    addBox(model, 6.48, .12, 4.72, materials.dark, 0, .99, 0);
+    // Open parking level: dark inset bays and structural piers.
+    for (let x of [-2.65, -1.35, 0, 1.35, 2.65]) {
+      addBox(model, .16, .74, .18, materials.dark, x, .46, 2.28);
+    }
+    addBox(model, 5.9, .12, .14, materials.dark, 0, .86, 2.30);
+    addBox(model, 5.9, .12, .14, materials.dark, 0, .12, 2.30);
+    // Tower core and repeated residential floors.
+    const floorCount = 8;
+    const floorStart = 1.12;
+    const floorHeight = .58;
+    const towerWidth = 4.95;
+    const towerDepth = 3.38;
+    for (let i = 0; i < floorCount; i++) {
+      const y = floorStart + i * floorHeight;
+      addBox(model, towerWidth, .10, towerDepth, materials.ivory, 0, y, 0);
+      // Side wings and dark window field.
+      addBox(model, 1.28, .39, .07, materials.dark, -1.72, y + .25, 1.72);
+      addBox(model, 1.28, .39, .07, materials.dark, 1.72, y + .25, 1.72);
+      addBox(model, 1.12, .29, .035, materials.glass, -1.72, y + .25, 1.77);
+      addBox(model, 1.12, .29, .035, materials.glass, 1.72, y + .25, 1.77);
+      // Warm-lit interior slits.
+      addBox(model, .055, .24, .04, materials.warmGlass, -2.29, y + .24, 1.79, false);
+      addBox(model, .055, .24, .04, materials.warmGlass, 2.29, y + .24, 1.79, false);
+      // Balcony decks and front rails.
+      addBox(model, 1.48, .09, .72, materials.stone, -1.72, y + .02, 2.05);
+      addBox(model, 1.48, .09, .72, materials.stone, 1.72, y + .02, 2.05);
+      addBox(model, 1.48, .035, .035, materials.gold, -1.72, y + .23, 2.39, false);
+      addBox(model, 1.48, .035, .035, materials.gold, 1.72, y + .23, 2.39, false);
+      for (let p = -2; p <= 2; p++) {
+        addBox(model, .025, .22, .025, materials.gold, p * .67, y + .13, 2.39, false);
+      }
+      // Side glazing.
+      addBox(model, .04, .35, .88, materials.glass, -2.49, y + .23, -.52);
+      addBox(model, .04, .35, .88, materials.glass, 2.49, y + .23, -.52);
+    }
+    // Signature central lift / stair glazing.
+    addBox(model, .86, floorCount * floorHeight + .16, .13, materials.dark, 0, floorStart + (floorCount * floorHeight) / 2, 1.76);
+    addBox(model, .63, floorCount * floorHeight - .1, .045, materials.glass, 0, floorStart + (floorCount * floorHeight) / 2, 1.85);
+    // Fine vertical architectural fins.
+    addBox(model, .16, floorCount * floorHeight + .25, .16, materials.dark, -2.46, floorStart + (floorCount * floorHeight) / 2, 1.56);
+    addBox(model, .16, floorCount * floorHeight + .25, .16, materials.dark, 2.46, floorStart + (floorCount * floorHeight) / 2, 1.56);
+    // Crown / rooftop pavilion and roof line.
+    const roofY = floorStart + floorCount * floorHeight;
+    addBox(model, 5.28, .18, 3.72, materials.dark, 0, roofY + .08, 0);
+    addBox(model, 2.0, .65, 2.55, materials.ivory, .55, roofY + .48, -.1);
+    addBox(model, 1.65, .42, .06, materials.glass, .55, roofY + .5, 1.2);
+    addBox(model, 2.2, .08, 2.85, materials.gold, .55, roofY + .85, -.1);
+    // Light architectural screens at roof level.
+    for (let k = 0; k < 7; k++) {
+      addBox(model, .035, .48, .06, materials.gold, -.8 + k * .23, roofY + .42, 1.52, false);
+    }
+
+    // Landscape: low planters and small stylised trees.
+    const trunkMat = mat(0x594b3e, .95);
+    const leafMat = mat(0x4b6a57, .95);
+    for (const [x,z,s] of [[-3.35,1.9,.9],[3.35,1.9,.9],[-3.65,-1.6,.75],[3.55,-1.75,.82]]) {
+      addBox(model, .8, .24, .8, materials.stone, x, .08, z);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.055*s,.08*s,.7*s,7), trunkMat);
+      trunk.position.set(x,.48*s,z); trunk.castShadow = true; model.add(trunk);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(.42*s,1), leafMat);
+      crown.position.set(x,.97*s,z); crown.castShadow = true; model.add(crown);
+      const crown2 = new THREE.Mesh(new THREE.IcosahedronGeometry(.30*s,1), leafMat);
+      crown2.position.set(x+.22*s,1.16*s,z+.08*s); crown2.castShadow = true; model.add(crown2);
+    }
+    // Subtle ground plane.
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200,200), mat(0x172530,1));
+    ground.rotation.x = -Math.PI/2;
+    ground.position.y = -.22;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    function resize() {
+      const width = host.clientWidth;
+      const height = host.clientHeight;
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    }
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
+    resize();
+
+    const spinButton = document.querySelector('#spin-toggle');
+    spinButton.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      spinButton.textContent = controls.autoRotate ? 'Ⅱ' : '▶';
+      spinButton.setAttribute('aria-label', controls.autoRotate ? 'Pause building rotation' : 'Resume building rotation');
+    });
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      model.position.y = Math.sin(elapsed * .45) * .025;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Navigation on small screens.
+    const menuToggle = document.querySelector('#menu-toggle');
+    const nav = document.querySelector('#main-nav');
+    menuToggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.textContent = isOpen ? '×' : '☰';
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.textContent = '☰';
+    }));
+
+    // Avoid broken-image boxes when an external asset is temporarily unavailable.
+    document.querySelectorAll('img').forEach(img => {
+      img.addEventListener('error', () => { img.style.opacity = '.25'; }, { once: true });
+    });
+  </script>
+</body>
+</html>
